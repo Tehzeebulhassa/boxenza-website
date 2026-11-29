@@ -556,13 +556,17 @@ P.category = c => {
 P.style = (c, i) => {
   const s = c.st[i], p0 = palFor(c, i);
   const cr = crumbs([['Products', '/products/'], [c.n, catUrl(c)], [s[1]]]);
+  // Style heroes (installed 2026-11-29): /photos/<CODE>-hero.jpg, shown first
+  const HEROES = new Set(['FC01', 'FC08', 'FC09', 'FC11', 'CB01', 'CB02', 'CB03', 'CB16', 'RB01', 'RB02', 'RB04', 'RB05', 'PB02', 'PB04', 'PO01', 'PO02', 'CP01', 'LS01', 'FC12']);
+  const hasHero = HEROES.has(s[0]);
   const views = [
-    viewPhoto(s[0], 1, s[1] + ' photo', ' loading="eager"'),
+    ...(hasHero ? [photo('/photos/' + s[0] + '-hero.jpg', 1080, 1080, s[1] + ' hero photo', ' loading="eager"')] : []),
+    viewPhoto(s[0], 1, s[1] + ' photo', hasHero ? '' : ' loading="eager"'),
     viewPhoto(s[0], 2, s[1] + ' photo, view 2'),
     viewPhoto(s[0], 3, s[1] + ' photo, view 3'),
     `<div class="dl-wrap">${photo('/photos/' + s[0] + '-d.jpg', 1080, 1080, s[1] + ' dieline')}<p class="dl-note">Free dieline for this style. <a href="/photos/${s[0]}-d.jpg" download>Download the dieline (JPG)</a> Your exact dieline is made to your size after your quote. <a href="/free-dielines/">See all 183 free dielines →</a></p></div>`
   ];
-  const labels = ['View 1', 'View 2', 'View 3', 'Dieline'];
+  const labels = hasHero ? ['Hero', 'View 1', 'View 2', 'View 3', 'Dieline'] : ['View 1', 'View 2', 'View 3', 'Dieline'];
   const sel = (list, def) => '<option>Need consultation</option>' + list.map(o => `<option${o[0] === def ? ' selected' : ''}>${esc(o[0])}</option>`).join('');
   const DEF = { 'folding-cartons': { mat: 'SBS C1S', print: 'Offset print', fin: 'Aqueous coating' } }[c.s] || {};
   const chips = (list, kind) => list.map(o => `<button type="button" class="opt" data-kind="${kind}" data-val="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join('');
