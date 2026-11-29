@@ -607,14 +607,8 @@ P.style = (c, i) => {
 <div class="styles">${rel}</div></div>`;
   const styleName = /^custom /i.test(s[1]) ? s[1] : 'Custom ' + s[1];
   const sd = `${s[4]} ${styleName} made to your size, printed with your design. Free 3D mockup, free quote in one business day, delivered worldwide.`;
-  const productLd = {
-    '@context': 'https://schema.org', '@type': 'Product',
-    name: s[1], description: s[4], category: c.n,
-    brand: { '@type': 'Brand', name: BRAND },
-    url: SITE_URL + styleUrl(c, s),
-    image: SITE_URL + '/photos/' + s[0] + '-1.jpg'
-  };
-  return { path: styleUrl(c, s), title: styleName + ', Made to Your Size', desc: sd, body, jsonld: [cr.ld, productLd] };
+  // Product schema removed 2026-11-29: Google flags it invalid without offers, review or aggregateRating, and Boxenza has no fixed prices and no reviews yet. Re-add when real reviews exist.
+  return { path: styleUrl(c, s), title: styleName + ', Made to Your Size', desc: sd, body, jsonld: [cr.ld] };
 };
 
 P.instantPrice = () => {
