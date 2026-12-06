@@ -573,8 +573,9 @@ P.style = (c, i) => {
   const adds = D.ADDS[c.s] || [];
   const F = formFor(c.s);
   const rel = c.st.map((x, j) => [x, j]).filter(([, j]) => j !== i).slice(0, 5).map(([x, j]) => styleCard(c, x, j, false)).join('');
-  // SEO overrides (2026-12-06): s[5] H1 override, s[6] title override, s[7] related link [label, url]; all optional, other styles unchanged
-  const relLink = s[7] ? `<p class="pp-rel">Also in corrugated board: <a href="${esc(s[7][1])}">${esc(s[7][0])}</a></p>` : '';
+  // SEO overrides (2026-12-06): s[5] H1 override, s[6] title override, s[7] related link [label, url]; prefix follows the link target, other styles unchanged
+  const relPrefix = s[7] ? (s[7][1].startsWith('/corrugated-boxes/') ? 'Also in corrugated board: ' : s[7][1].startsWith('/folding-cartons/') ? 'Also in folding cartons: ' : 'Also see: ') : '';
+  const relLink = s[7] ? `<p class="pp-rel">${relPrefix}<a href="${esc(s[7][1])}">${esc(s[7][0])}</a></p>` : '';
   const body = `<div class="crumbwrap"><div class="wrap">${cr.html}</div></div>
 <div class="wrap"><div class="pp">
   <div>
