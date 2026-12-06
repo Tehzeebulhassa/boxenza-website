@@ -529,6 +529,8 @@ P.category = c => {
     ['What is your minimum order quantity (MOQ)?', 'Minimums depend on the product and print method. Offset printing gets cheaper per unit as quantities grow. See the <a href="/minimum-order-quantities/">minimum order quantities page</a> for a guide by product.'],
     ['Will I see my packaging before it is printed?', 'Yes. We send a free 3D mockup and a digital proof. Production starts only after you approve it, and we send photos of your finished order before it ships.']
   ];
+  // Packing tape MOQ is 500 rolls per design (see MOQROWS), so the tape page gets its own specific question
+  if (c.s === 'packing-tape') faq.splice(4, 0, ['What is the minimum order quantity for custom packaging tape?', 'The minimum order for custom printed packaging tape is 500 rolls per design. See the <a href="/minimum-order-quantities/">minimum order quantities page</a> for a guide by product.']);
   const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(q => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1].replace(/<[^>]+>/g, '') } })) };
   const itemListLd = { '@context': 'https://schema.org', '@type': 'ItemList', name: c.n + ' styles', itemListElement: c.st.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s[1], url: SITE_URL + styleUrl(c, s) })) };
   const body = `<div class="wrap">${cr.html}</div>
