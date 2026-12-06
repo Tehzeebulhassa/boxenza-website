@@ -573,6 +573,8 @@ P.style = (c, i) => {
   const adds = D.ADDS[c.s] || [];
   const F = formFor(c.s);
   const rel = c.st.map((x, j) => [x, j]).filter(([, j]) => j !== i).slice(0, 5).map(([x, j]) => styleCard(c, x, j, false)).join('');
+  // SEO overrides (2026-12-06): s[5] H1 override, s[6] title override, s[7] related link [label, url]; all optional, other styles unchanged
+  const relLink = s[7] ? `<p class="pp-rel">Also in corrugated board: <a href="${esc(s[7][1])}">${esc(s[7][0])}</a></p>` : '';
   const body = `<div class="crumbwrap"><div class="wrap">${cr.html}</div></div>
 <div class="wrap"><div class="pp">
   <div>
@@ -581,8 +583,8 @@ P.style = (c, i) => {
   </div>
   <form class="pp-info" id="pp-form" data-cat="${c.s}" data-code="${s[0]}" data-name="${esc(s[1])}" data-catname="${esc(c.n)}" onsubmit="return false">
     <p class="pp-code">${s[0]} · ${esc(c.n)}</p>
-    <h1>${esc(s[1])}</h1>
-    <p class="pp-desc">${esc(s[4])}</p>
+    <h1>${esc(s[5] || s[1])}</h1>
+    <p class="pp-desc">${esc(s[4])}</p>${relLink}
     <div class="pp-f" style="max-width:12rem"><label for="pp-unit">Units</label><select id="pp-unit"><option value="in">Inches</option><option value="mm">Millimetres</option></select></div>
     <div class="pp-row dims3" data-req="${F.req}">
       ${['l', 'w', 'd'].map((k, j) => `<div class="pp-f"${F.dims[j] ? '' : ' hidden'}><label for="pp-${k}">${esc(F.dims[j] || 'Depth')}${j < F.req ? ' <span class="req">*</span>' : ''}</label><input id="pp-${k}" type="number" min="0" step="any" inputmode="decimal"></div>`).join('\n      ')}
@@ -608,7 +610,7 @@ P.style = (c, i) => {
   const styleName = /^custom /i.test(s[1]) ? s[1] : 'Custom ' + s[1];
   const sd = `${s[4]} ${styleName} made to your size, printed with your design. Free 3D mockup, free quote in one business day, delivered worldwide.`;
   // Product schema removed 2026-11-29: Google flags it invalid without offers, review or aggregateRating, and Boxenza has no fixed prices and no reviews yet. Re-add when real reviews exist.
-  return { path: styleUrl(c, s), title: styleName + ', Made to Your Size', desc: sd, body, jsonld: [cr.ld] };
+  return { path: styleUrl(c, s), title: s[6] || (styleName + ', Made to Your Size'), desc: sd, body, jsonld: [cr.ld] };
 };
 
 P.instantPrice = () => {
@@ -715,7 +717,7 @@ P.industry = x => {
   const ld = [cr.ld, itemListLd, { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(q => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1].replace(/<[^>]+>/g, '') } })) }];
   const body = `<div class="wrap">${cr.html}</div>
   <section class="cat-hero2" style="background: ${catHeroBg(heroCat)}"><div class="wrap cat-hero2-in">
-    <div class="cat-hero2-copy"><h1>${esc('Custom packaging for ' + indName)}</h1><p class="lede">${esc(x[6])}</p>
+    <div class="cat-hero2-copy"><h1>${esc(x[9] || ('Custom packaging for ' + indName))}</h1><p class="lede">${esc(x[6])}</p>
     <div class="cta-row"><a class="btn" href="/quote/">Request a quote</a><a class="btn ghost" href="#cat-grid">See styles</a></div></div>
   </div></section>
 <div class="wrap">
@@ -734,7 +736,7 @@ P.industry = x => {
   </div>
 </section>
 <div class="wrap"><div class="pad">${band('Tell us about your ' + indName + ' product.')}</div></div>`;
-  return { path: indUrl(x), title: `Custom Packaging for ${x[1]}`, desc: `Custom packaging for ${indName} brands. ${x[6]} Made to your size, printed with your design, delivered worldwide.`, jsonld: ld, body, preload: '<link rel="preload" as="image" href="/photos/category-hero-' + heroCat.s + '.jpg" fetchpriority="high">' };
+  return { path: indUrl(x), title: x[8] || `Custom Packaging for ${x[1]}`, desc: `Custom packaging for ${indName} brands. ${x[6]} Made to your size, printed with your design, delivered worldwide.`, jsonld: ld, body, preload: '<link rel="preload" as="image" href="/photos/category-hero-' + heroCat.s + '.jpg" fetchpriority="high">' };
 };
 P.service = x => {
   const cr = crumbs([['Services', '/#services'], [x[1]]]);
@@ -756,8 +758,8 @@ P.dielines = () => {
   const cr = crumbs([['Free dielines']]);
   const jump = `<div style="max-width:24rem;margin-block:1rem"><label for="dl-jump" style="display:block;font-weight:700;margin-bottom:0.35rem">Jump to a category</label><select id="dl-jump" onchange="if(this.value){location.hash=this.value;}"><option value="" selected>Choose a category</option>${D.CATS.map(c => `<option value="#dl-${c.s}">${esc(c.n)} (${c.st.length})</option>`).join('')}</select></div>`;
   const sections = D.CATS.map(c => `<h2 class="sub" id="dl-${c.s}">${esc(c.n)} (${c.st.length})</h2><div class="svcs">${c.st.map(s => `<div class="scard"><a href="/photos/${s[0]}-d.jpg" download><span class="tile fit-contain">${photo('/photos/' + s[0] + '-d.jpg', 600, 450, s[1] + ' dieline')}</span></a><h3><a href="${styleUrl(c, s)}">${esc(s[1])}</a></h3><p><a href="/photos/${s[0]}-d.jpg" download>Download dieline (JPG)</a></p></div>`).join('')}</div>`).join('');
-  return { path: '/free-dielines/', title: 'Free Dielines for Custom Packaging', desc: 'Download free dielines for all 183 Boxenza packaging styles: folding cartons, mailer boxes, rigid boxes, bags, pouches, labels and more. JPG format, free to use. Your exact dieline is made to your size after your quote.', jsonld: [cr.ld],
-    body: `<div class="wrap">${cr.html}${pageHead('Free dielines', 'Free dieline templates for every Boxenza style. Download the JPG, place your artwork on it, and send it with your quote. Your exact dieline is made to your size after your quote.')}
+  return { path: '/free-dielines/', title: 'Free Dielines Download | Free Packaging Dieline Templates', desc: 'Download free dielines for all 183 Boxenza packaging styles: folding cartons, mailer boxes, rigid boxes, bags, pouches, labels and more. JPG format, free to use. Your exact dieline is made to your size after your quote.', jsonld: [cr.ld],
+    body: `<div class="wrap">${cr.html}${pageHead('Free dielines, download for every style', 'Free dieline templates for every Boxenza style. Download the JPG, place your artwork on it, and send it with your quote. Your exact dieline is made to your size after your quote. Every template is a free folder dieline and carton dieline you can download as a JPG.')}
 ${infoCards([['1. Download the dieline', 'Find your style below and download its free dieline as a JPG.'], ['2. Place your artwork', 'Put your design on the dieline in your design software, keeping text and logos inside the safe area.'], ['3. Send it with your quote', 'Attach the finished artwork when you request a quote. We make your exact dieline to your size and send a free 3D mockup and digital proof.']])}
 ${jump}${sections}<div class="pad">${band('Need a dieline made to your size? Send your measurements.', 'Request a quote')}</div></div>` };
 };
