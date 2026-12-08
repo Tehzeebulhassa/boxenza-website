@@ -3,6 +3,7 @@ const D = require('./data');
 const { illus } = require('./illus');
 const PRICING = require('./pricing.json');
 const { dielineFor } = require('./dielines');
+const STYLE_FAQ = require('./style-faq.json');
 
 const BRAND = 'Boxenza';
 const SITE_URL = process.env.SITE_URL || 'https://www.boxenza.com';
@@ -269,8 +270,8 @@ function footer() {
 </footer>`;
 }
 
-function layout({ path, title, desc, body, jsonld, bodyClass, preload }) {
-  const full = path === '/' && title === 'Home' ? `${BRAND} | Custom Packaging, Priced to Your Door` : `${title} | ${BRAND}`;
+function layout({ path, title, fullTitle, desc, body, jsonld, bodyClass, preload }) {
+  const full = fullTitle || (path === '/' && title === 'Home' ? `${BRAND} | Custom Packaging, Priced to Your Door` : `${title} | ${BRAND}`);
   const canon = SITE_URL + path;
   const d = trimDesc(desc);
   const ld = (jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('');
@@ -576,6 +577,8 @@ P.style = (c, i) => {
   const F = formFor(c.s);
   const rel = c.st.map((x, j) => [x, j]).filter(([, j]) => j !== i).slice(0, 5).map(([x, j]) => styleCard(c, x, j, false)).join('');
   // SEO overrides (2026-12-06): s[5] H1 override, s[6] title override, s[7] related link [label, url]; prefix follows the link target, other styles unchanged
+  // Style FAQ (2026-12-09): plain-text Q&A per style page from src/style-faq.json, with FAQPage schema
+  const sfaq = STYLE_FAQ[styleUrl(c, s)] || [];
   const relPrefix = s[7] ? (s[7][1].startsWith('/corrugated-boxes/') ? 'Also in corrugated board: ' : s[7][1].startsWith('/folding-cartons/') ? 'Also in folding cartons: ' : 'Also see: ') : '';
   const relLink = s[7] ? `<p class="pp-rel">${relPrefix}<a href="${esc(s[7][1])}">${esc(s[7][0])}</a></p>` : '';
   const body = `<div class="crumbwrap"><div class="wrap">${cr.html}</div></div>
@@ -609,11 +612,16 @@ P.style = (c, i) => {
 <dl class="specs">${c.specs.map(x => `<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>
 <p style="margin-top:1rem"><a class="more" href="/option-library/">Browse the full option library →</a></p>
 <h2 class="sub">More ${esc(c.n.toLowerCase())} styles</h2>
-<div class="styles">${rel}</div></div>`;
+<div class="styles">${rel}</div>${sfaq.length ? `
+<section class="sec" id="faq">
+  <div class="head"><div><p class="eyebrow">FAQ</p><h2>Questions about ${esc(s[1])}</h2></div></div>
+  <div class="faq">${sfaq.map(q => `<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join('')}</div>
+</section>` : ''}</div>`;
   const styleName = /^custom /i.test(s[1]) ? s[1] : 'Custom ' + s[1];
   const sd = `${s[4]} ${styleName} made to your size, printed with your design. Free 3D mockup, free quote in one business day, delivered worldwide.`;
   // Product schema removed 2026-11-29: Google flags it invalid without offers, review or aggregateRating, and Boxenza has no fixed prices and no reviews yet. Re-add when real reviews exist.
-  return { path: styleUrl(c, s), title: s[6] || (styleName + ', Made to Your Size'), desc: sd, body, jsonld: [cr.ld] };
+  const sfaqLd = sfaq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: sfaq.map(q => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1] } })) }] : [];
+  return { path: styleUrl(c, s), title: s[6] || (styleName + ', Made to Your Size'), desc: sd, body, jsonld: [cr.ld, ...sfaqLd] };
 };
 
 P.instantPrice = () => {
@@ -831,7 +839,7 @@ P.legal = (k, L) => {
 };
 P.about = () => {
   const cr = crumbs([['About us']]);
-  return { path: '/about/', title: 'About Boxenza — Custom Packaging, Priced to Your Door', desc: `About ${BRAND}: custom packaging with landed prices up front, a free 3D mockup, digital proof and delivery worldwide, from 250 pieces.`, jsonld: [cr.ld],
+  return { path: '/about/', title: 'About Boxenza', fullTitle: 'About Boxenza | Custom Packaging, Priced to Your Door', desc: `About ${BRAND}: custom packaging with landed prices up front, a free 3D mockup, digital proof and delivery worldwide, from 250 pieces.`, jsonld: [cr.ld],
     body: `<div class="wrap">${cr.html}${pageHead('About ' + BRAND, 'We started ' + BRAND + ' because ordering custom packaging from abroad meant guesswork: unclear prices, surprise customs bills and no idea what would arrive. We fixed that.')}
 <article class="article"><p>Every quote states the full landed price up front: production, door-to-door shipping, import duty and tax. The price you approve is the price you pay — no surprise bills on delivery.</p>
 <p>We make 16 kinds of packaging — folding cartons, corrugated mailer boxes, rigid gift boxes, box inserts, paper and reusable bags, mailer bags, pouches, corporate gift packaging, displays, labels, tissue, tape, card inserts, eco-friendly packaging and cup sleeves — in 183 styles, each made to your size, stock and print. Every order starts with a free 3D mockup and a digital proof. Production only starts after you approve it, and we send photos of your finished order before it ships.</p>
