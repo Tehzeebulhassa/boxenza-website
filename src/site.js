@@ -4,6 +4,7 @@ const { illus } = require('./illus');
 const PRICING = require('./pricing.json');
 const { dielineFor } = require('./dielines');
 const STYLE_FAQ = require('./style-faq.json');
+const STYLE_ABOUT = require('./style-about.json');
 
 const BRAND = 'Boxenza';
 const SITE_URL = process.env.SITE_URL || 'https://www.boxenza.com';
@@ -301,7 +302,7 @@ ${preload || ''}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=15">
+<link rel="stylesheet" href="/assets/style.css?v=16">
 <script>
 /* Prefetch the page a visitor is about to open, so tapping a photo opens it at once instead of showing a blank screen while it loads. */
 (function () {
@@ -579,6 +580,9 @@ P.style = (c, i) => {
   // SEO overrides (2026-12-06): s[5] H1 override, s[6] title override, s[7] related link [label, url]; prefix follows the link target, other styles unchanged
   // Style FAQ (2026-12-09): plain-text Q&A per style page from src/style-faq.json, with FAQPage schema
   const sfaq = STYLE_FAQ[styleUrl(c, s)] || [];
+  // Style About prose (2026-12-11): unique paragraph per style page from src/style-about.json,
+  // lede override only on the 5 thinnest pages. Cards and search keep the short s[4] text.
+  const sabout = STYLE_ABOUT[styleUrl(c, s)] || {};
   const relPrefix = s[7] ? (s[7][1].startsWith('/corrugated-boxes/') ? 'Also in corrugated board: ' : s[7][1].startsWith('/folding-cartons/') ? 'Also in folding cartons: ' : 'Also see: ') : '';
   const relLink = s[7] ? `<p class="pp-rel">${relPrefix}<a href="${esc(s[7][1])}">${esc(s[7][0])}</a></p>` : '';
   const body = `<div class="crumbwrap"><div class="wrap">${cr.html}</div></div>
@@ -590,7 +594,7 @@ P.style = (c, i) => {
   <form class="pp-info" id="pp-form" data-cat="${c.s}" data-code="${s[0]}" data-name="${esc(s[1])}" data-catname="${esc(c.n)}" onsubmit="return false">
     <p class="pp-code">${s[0]} · ${esc(c.n)}</p>
     <h1>${esc(s[5] || s[1])}</h1>
-    <p class="pp-desc">${esc(s[4])}</p>${relLink}
+    <p class="pp-desc">${esc(sabout.lede || s[4])}</p>${relLink}
     <div class="pp-f" style="max-width:12rem"><label for="pp-unit">Units</label><select id="pp-unit"><option value="in">Inches</option><option value="mm">Millimetres</option></select></div>
     <div class="pp-row dims3" data-req="${F.req}">
       ${['l', 'w', 'd'].map((k, j) => `<div class="pp-f"${F.dims[j] ? '' : ' hidden'}><label for="pp-${k}">${esc(F.dims[j] || 'Depth')}${j < F.req ? ' <span class="req">*</span>' : ''}</label><input id="pp-${k}" type="number" min="0" step="any" inputmode="decimal"></div>`).join('\n      ')}
@@ -608,7 +612,8 @@ P.style = (c, i) => {
     <p class="pp-msg" id="pp-msg" role="status"></p>
   </form>
 </div>
-<h2 class="sub">About this style</h2>
+<h2 class="sub">About this style</h2>${sabout.about ? `
+<p class="pp-about">${esc(sabout.about)}</p>` : ''}
 <dl class="specs">${c.specs.map(x => `<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>
 <p style="margin-top:1rem"><a class="more" href="/option-library/">Browse the full option library →</a></p>
 <h2 class="sub">More ${esc(c.n.toLowerCase())} styles</h2>
@@ -618,7 +623,9 @@ P.style = (c, i) => {
   <div class="faq">${sfaq.map(q => `<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join('')}</div>
 </section>` : ''}</div>`;
   const styleName = /^custom /i.test(s[1]) ? s[1] : 'Custom ' + s[1];
-  const sd = `${s[4]} ${styleName} made to your size, printed with your design. Free 3D mockup, free quote in one business day, delivered worldwide.`;
+  const sd = sabout.lede
+    ? `${sabout.lede.split('. ')[0]}. Free 3D mockup, free quote in one business day, delivered worldwide.`
+    : `${s[4]} ${styleName} made to your size, printed with your design. Free 3D mockup, free quote in one business day, delivered worldwide.`;
   // Product schema removed 2026-11-29: Google flags it invalid without offers, review or aggregateRating, and Boxenza has no fixed prices and no reviews yet. Re-add when real reviews exist.
   const sfaqLd = sfaq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: sfaq.map(q => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1] } })) }] : [];
   return { path: styleUrl(c, s), title: s[6] || (styleName + ', Made to Your Size'), desc: sd, body, jsonld: [cr.ld, ...sfaqLd] };

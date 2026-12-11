@@ -309,6 +309,7 @@ textarea { min-height: 6.5rem; resize: vertical; }
 .pp-code { color: #8A8F8C; font-size: 0.95rem; }
 .pp-info h1 { font-size: clamp(1.8rem, 3.6vw, 2.4rem); font-weight: 800; }
 .pp-desc { font-size: 1.1rem; line-height: 1.55; padding-bottom: 1.1rem; border-bottom: 1px solid var(--line); }
+.pp-about { line-height: 1.65; max-width: 72ch; margin-bottom: 1.1rem; }
 .pp-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 @media (max-width: 560px) { .pp-row { grid-template-columns: minmax(0, 1fr); } }
 .pp-f { display: grid; gap: 0.4rem; min-width: 0; }
