@@ -504,7 +504,7 @@ ${ip(`<script>window.BX_HERO=${JSON.stringify(HERO_EXAMPLES)};</script>`, '')}
     '@context': 'https://schema.org', '@type': 'FAQPage',
     mainEntity: faq.map(q => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1].replace(/<[^>]+>/g, '') } }))
   }];
-  return { path: '/', title: 'Home', desc: ip('Custom printed boxes, bags, mailers and pouches with an instant landed price, delivered worldwide from 250 pieces. Free 3D mockup.', 'Custom printed boxes, bags, mailers and pouches, delivered worldwide from 250 pieces. Free 3D mockup, free quote in one business day.'), body, jsonld: ld, preload: '<link rel="preload" as="image" href="/photos/hero-group-alt.jpg" fetchpriority="high">' };
+  return { path: '/', title: 'Home', desc: ip('Custom printed boxes, bags, mailers and pouches with an instant landed price, delivered worldwide from 250 pieces. Free 3D mockup.', 'Custom printed boxes, bags, mailers and pouches, delivered worldwide, minimums from 250 pieces depending on style. Free 3D mockup and free quote.'), body, jsonld: ld, preload: '<link rel="preload" as="image" href="/photos/hero-group-alt.jpg" fetchpriority="high">' };
 };
 
 P.products = () => {
@@ -695,7 +695,7 @@ P.quote = () => {
       <div class="cta-row"><a class="btn" id="mailto" href="#">Email this request</a><button class="btn ghost" type="button" id="copy">Copy summary</button></div><p class="note" id="copy-note"></p></div>
   </div>
 </div></div>`;
-  return { path: '/quote/', title: 'Request a Free Quote', desc: 'Request a free custom packaging quote with your landed price, a free 3D mockup and lead time. Delivered worldwide, from 250 pieces.', body, jsonld: [cr.ld] };
+  return { path: '/quote/', title: 'Request a Free Quote', desc: 'Request a free custom packaging quote with your landed price, a free 3D mockup and lead time. Delivered worldwide, minimums from 250 pieces depending on style.', body, jsonld: [cr.ld] };
 };
 
 P.industries = () => {
@@ -800,7 +800,7 @@ ${infoCards([['Landed price, up front', 'Production, shipping, import duty and t
 P.moq = () => {
   const cr = crumbs([['Minimum order quantities']]);
   const rows = D.MOQROWS.map(r => `<tr><th scope="row">${r[1] ? `<a href="/${r[1]}/">${esc(r[0])}</a>` : esc(r[0])}</th><td>${esc(r[2] + ' ' + r[3])}</td><td>${esc(r[4])}</td></tr>`).join('');
-  return { path: '/minimum-order-quantities/', title: 'Minimum Order Quantities (MOQ)', desc: 'Minimum order quantities for custom boxes, bags, pouches, labels and more, what affects them, and how to order from 250 pieces.', jsonld: [cr.ld],
+  return { path: '/minimum-order-quantities/', title: 'Minimum Order Quantities (MOQ)', desc: 'Minimum order quantities for custom boxes, bags, pouches, labels and more, what affects them, and how to order, with minimums from 250 pieces depending on style.', jsonld: [cr.ld],
     body: `<div class="wrap">${cr.html}${pageHead('Minimum order quantities (MOQ)', 'The smallest order we can make for each product. These are starting points; your quote confirms the exact minimum for your size, material, print and finish.')}
 <div class="moqt-wrap"><table class="moqt"><thead><tr><th scope="col">Product</th><th scope="col">Typical minimum</th><th scope="col">Notes</th></tr></thead><tbody>${rows}</tbody></table></div>
 <h2 class="sub">What affects the minimum</h2>${infoCards([['Print method', 'Digital printing uses no plates, so short runs are practical. Offset suits larger quantities.'], ['Finish and add-ons', 'Foil, embossing, custom inserts and special coatings can raise the minimum.'], ['Size and material', 'Very large pieces or special stock can need bigger runs.'], ['Several designs', 'Minimums usually apply to each design. Ask us about several versions in one order.']])}
@@ -846,11 +846,11 @@ P.legal = (k, L) => {
 };
 P.about = () => {
   const cr = crumbs([['About us']]);
-  return { path: '/about/', title: 'About Boxenza', fullTitle: 'About Boxenza | Custom Packaging, Priced to Your Door', desc: `About ${BRAND}: custom packaging with landed prices up front, a free 3D mockup, digital proof and delivery worldwide, from 250 pieces.`, jsonld: [cr.ld],
+  return { path: '/about/', title: 'About Boxenza', fullTitle: 'About Boxenza | Custom Packaging, Priced to Your Door', desc: `About ${BRAND}: custom packaging with landed prices up front, a free 3D mockup, digital proof and delivery worldwide, minimums from 250 pieces depending on style.`, jsonld: [cr.ld],
     body: `<div class="wrap">${cr.html}${pageHead('About ' + BRAND, 'We started ' + BRAND + ' because ordering custom packaging from abroad meant guesswork: unclear prices, surprise customs bills and no idea what would arrive. We fixed that.')}
 <article class="article"><p>Every quote states the full landed price up front: production, door-to-door shipping, import duty and tax. The price you approve is the price you pay — no surprise bills on delivery.</p>
 <p>We make 16 kinds of packaging — folding cartons, corrugated mailer boxes, rigid gift boxes, box inserts, paper and reusable bags, mailer bags, pouches, corporate gift packaging, displays, labels, tissue, tape, card inserts, eco-friendly packaging and cup sleeves — in 183 styles, each made to your size, stock and print. Every order starts with a free 3D mockup and a digital proof. Production only starts after you approve it, and we send photos of your finished order before it ships.</p>
-<p>Orders start from 250 pieces. You pay 50% before production and the remaining 50% after production, before shipping. We deliver worldwide, door to door, and your quote arrives within one business day.</p></article>
+<p>Minimum orders start from 250 pieces and vary by style, each category has its own starting minimum. You pay 50% before production and the remaining 50% after production, before shipping. We deliver worldwide, door to door, and your quote arrives within one business day.</p></article>
 <div class="about-photos">${photo('/photos/hero-group-alt.jpg', 1200, 675, 'Custom packaging made by Boxenza')}${photo('/photos/category-hero-folding-cartons.jpg', 1200, 800, 'Custom printed folding cartons')}${photo('/photos/category-hero-rigid-boxes.jpg', 1200, 800, 'Custom rigid gift boxes')}</div>
 ${infoCards([['What we do', 'Custom boxes, bags, mailers, pouches, labels and more, made to your size.'], ['Who we serve', 'Growing brands worldwide, from first runs to repeat orders in the tens of thousands.'], ['How we work', ip('Instant landed price, free 3D mockup, proof approval, production photos, then delivery with duties paid.', 'Free quote in one business day, free 3D mockup, proof approval, production photos, then delivery with duties paid.')]])}
 <div class="pad">${band('Let us price your packaging.')}</div></div>` };
