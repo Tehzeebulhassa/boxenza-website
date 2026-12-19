@@ -86,7 +86,7 @@ write('assets/pricing.js', 'window.BX_PRICING=' + JSON.stringify(PRICING) + ';')
     ['Request a quote', '/quote/', 'quote price estimate request order']].forEach(p => add('page', p[0], p[1], p[2]));
   write('assets/search-index.json', JSON.stringify(idx));
 })();
-write('favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><polygon points="32,6 58,20 32,34 6,20" fill="#F9CFDD"/><polygon points="58,20 32,34 32,60 58,46" fill="#D21F66"/><polygon points="6,20 32,34 32,60 6,46" fill="#FFFFFF"/><path d="M32,6 L6,20 L32,34" fill="none" stroke="#141A33" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M6,20 L6,46 L32,60" fill="none" stroke="#141A33" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M32,6 L58,20 L32,34 L32,60" fill="none" stroke="#D21F66" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>');
+write('favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><polygon points="32,6 58,20 32,34 6,20" fill="#F9CFDD"/><polygon points="58,20 32,34 32,60 58,46" fill="#D21F66"/><polygon points="6,20 32,34 32,60 6,46" fill="#141A33"/></svg>');
 const favIco = path.join(__dirname, 'favicon.ico');
 if (fs.existsSync(favIco)) write('favicon.ico', fs.readFileSync(favIco));
 
