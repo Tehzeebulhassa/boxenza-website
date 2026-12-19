@@ -500,7 +500,7 @@ ${ip(`<script>window.BX_HERO=${JSON.stringify(HERO_EXAMPLES)};</script>`, '')}
 <section class="sec"><div class="wrap">${ip(band('Ready to see your landed price?', 'Get an instant price', '/instant-price/'), band('Ready to start? Get your free quote in one business day.', 'Request a quote', '/quote/'))}</div></section>`;
   const ld = [{
     '@context': 'https://schema.org', '@type': 'Organization', name: BRAND + ' Packaging', url: SITE_URL,
-    email: CONTACT.email, logo: SITE_URL + '/photos/og-image.jpg', description: 'Custom printed packaging delivered worldwide with shipping, duties and taxes included.'
+    email: CONTACT.email, logo: SITE_URL + '/photos/logo.png', description: 'Custom printed packaging delivered worldwide with shipping, duties and taxes included.'
   }, {
     '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, url: SITE_URL
   }, {
@@ -829,7 +829,7 @@ P.article = b => {
   const firstPara = b[3].find(x => typeof x === 'string') || '';
   const articleDesc = b[4] || (b[2] + ' ' + cutAtWord(firstPara, 110));
   const blocks = b[3].map(x => typeof x === 'string' ? `<p>${esc(x)}</p>` : x.h ? `<h2>${esc(x.h)}</h2>` : `<figure>${photo(x.img, 1080, 1080, x.cap || b[1])}${x.cap ? `<figcaption>${esc(x.cap)}</figcaption>` : ''}</figure>`).join('');
-  return { path: '/blog/' + b[0] + '/', ogType: 'article', title: b[1], desc: articleDesc, jsonld: [cr.ld, { '@context': 'https://schema.org', '@type': 'Article', headline: b[1], description: articleDesc, image: SITE_URL + '/photos/og-image.jpg', mainEntityOfPage: SITE_URL + '/blog/' + b[0] + '/', publisher: { '@type': 'Organization', name: BRAND, logo: { '@type': 'ImageObject', url: SITE_URL + '/photos/og-image.jpg' } } }],
+  return { path: '/blog/' + b[0] + '/', ogType: 'article', title: b[1], desc: articleDesc, jsonld: [cr.ld, { '@context': 'https://schema.org', '@type': 'Article', headline: b[1], description: articleDesc, image: SITE_URL + '/photos/og-image.jpg', mainEntityOfPage: SITE_URL + '/blog/' + b[0] + '/', publisher: { '@type': 'Organization', name: BRAND, logo: { '@type': 'ImageObject', url: SITE_URL + '/photos/logo.png' } } }],
     body: `<div class="wrap">${cr.html}<article class="article"><h1>${esc(b[1])}</h1>${blocks}<h2>More packaging guides</h2><ul>${D.BLOG.filter(x => x[0] !== b[0]).map(x => `<li><a href="/blog/${x[0]}/">${esc(x[1])}</a></li>`).join('')}</ul></article><div class="pad">${band('Have a packaging question? Ask us.', 'Request a quote')}</div></div>` };
 };
 P.legal = (k, L) => {
