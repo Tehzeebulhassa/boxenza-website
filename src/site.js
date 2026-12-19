@@ -271,7 +271,7 @@ function footer() {
 </footer>`;
 }
 
-function layout({ path, title, fullTitle, desc, body, jsonld, bodyClass, preload }) {
+function layout({ path, title, fullTitle, desc, body, jsonld, bodyClass, preload, noindex, ogType }) {
   const full = fullTitle || (path === '/' && title === 'Home' ? `${BRAND} | Custom Packaging, Priced to Your Door` : `${title} | ${BRAND}`);
   const canon = SITE_URL + path;
   const d = trimDesc(desc);
@@ -282,9 +282,9 @@ function layout({ path, title, fullTitle, desc, body, jsonld, bodyClass, preload
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(full)}</title>
-<meta name="description" content="${esc(d)}">${title === 'Page not found' ? '\n<meta name="robots" content="noindex">' : ''}
+<meta name="description" content="${esc(d)}">${(noindex || title === 'Page not found') ? '\n<meta name="robots" content="noindex">' : ''}
 <link rel="canonical" href="${canon}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${ogType || 'website'}">
 <meta property="og:site_name" content="${BRAND}">
 <meta property="og:title" content="${esc(full)}">
 <meta property="og:description" content="${esc(d)}">
@@ -293,6 +293,9 @@ function layout({ path, title, fullTitle, desc, body, jsonld, bodyClass, preload
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(full)}">
+<meta name="twitter:description" content="${esc(d)}">
+<meta name="twitter:image" content="${SITE_URL}/photos/og-image.jpg">
 <meta name="theme-color" content="#16224A">
 ${preload || ''}
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JVGN36JLMT"></script>
@@ -497,7 +500,7 @@ ${ip(`<script>window.BX_HERO=${JSON.stringify(HERO_EXAMPLES)};</script>`, '')}
 <section class="sec"><div class="wrap">${ip(band('Ready to see your landed price?', 'Get an instant price', '/instant-price/'), band('Ready to start? Get your free quote in one business day.', 'Request a quote', '/quote/'))}</div></section>`;
   const ld = [{
     '@context': 'https://schema.org', '@type': 'Organization', name: BRAND + ' Packaging', url: SITE_URL,
-    email: CONTACT.email, description: 'Custom printed packaging delivered worldwide with shipping, duties and taxes included.'
+    email: CONTACT.email, logo: SITE_URL + '/photos/og-image.jpg', description: 'Custom printed packaging delivered worldwide with shipping, duties and taxes included.'
   }, {
     '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, url: SITE_URL
   }, {
@@ -783,7 +786,7 @@ ${jump}${sections}<div class="pad">${band('Need a dieline made to your size? Sen
 };
 P.search = () => {
   const cr = crumbs([['Search']]);
-  return { path: '/search/', title: 'Search Boxenza', desc: 'Search all 183 Boxenza packaging styles, categories, industries and guides.', jsonld: [cr.ld],
+  return { path: '/search/', noindex: true, title: 'Search Boxenza', desc: 'Search all 183 Boxenza packaging styles, categories, industries and guides.', jsonld: [cr.ld],
     body: `<div class="wrap">${cr.html}${pageHead('Search', 'Type a style, a code like FC05, or a product such as mailer box in the search box above.')}
 <p id="search-status" class="note">Searching…</p>
 <div id="search-results" class="sres"></div>
@@ -826,8 +829,8 @@ P.article = b => {
   const firstPara = b[3].find(x => typeof x === 'string') || '';
   const articleDesc = b[4] || (b[2] + ' ' + cutAtWord(firstPara, 110));
   const blocks = b[3].map(x => typeof x === 'string' ? `<p>${esc(x)}</p>` : x.h ? `<h2>${esc(x.h)}</h2>` : `<figure>${photo(x.img, 1080, 1080, x.cap || b[1])}${x.cap ? `<figcaption>${esc(x.cap)}</figcaption>` : ''}</figure>`).join('');
-  return { path: '/blog/' + b[0] + '/', title: b[1], desc: articleDesc, jsonld: [cr.ld, { '@context': 'https://schema.org', '@type': 'Article', headline: b[1], publisher: { '@type': 'Organization', name: BRAND } }],
-    body: `<div class="wrap">${cr.html}<article class="article"><h1>${esc(b[1])}</h1>${blocks}</article><div class="pad">${band('Have a packaging question? Ask us.', 'Request a quote')}</div></div>` };
+  return { path: '/blog/' + b[0] + '/', ogType: 'article', title: b[1], desc: articleDesc, jsonld: [cr.ld, { '@context': 'https://schema.org', '@type': 'Article', headline: b[1], description: articleDesc, image: SITE_URL + '/photos/og-image.jpg', mainEntityOfPage: SITE_URL + '/blog/' + b[0] + '/', publisher: { '@type': 'Organization', name: BRAND, logo: { '@type': 'ImageObject', url: SITE_URL + '/photos/og-image.jpg' } } }],
+    body: `<div class="wrap">${cr.html}<article class="article"><h1>${esc(b[1])}</h1>${blocks}<h2>More packaging guides</h2><ul>${D.BLOG.filter(x => x[0] !== b[0]).map(x => `<li><a href="/blog/${x[0]}/">${esc(x[1])}</a></li>`).join('')}</ul></article><div class="pad">${band('Have a packaging question? Ask us.', 'Request a quote')}</div></div>` };
 };
 P.legal = (k, L) => {
   const cr = crumbs([[L[0]]]);

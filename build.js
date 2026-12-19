@@ -90,9 +90,38 @@ write('favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64
 const favIco = path.join(__dirname, 'favicon.ico');
 if (fs.existsSync(favIco)) write('favicon.ico', fs.readFileSync(favIco));
 
-const today = new Date().toISOString().slice(0, 10);
+// No lastmod: every page would carry the build date, which is not a real
+// modification date, and search engines ignore or distrust inaccurate lastmod.
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  pages.filter(p => p.path !== '/search/').map(p => `  <url><loc>${SITE_URL}${p.path}</loc><lastmod>${today}</lastmod></url>`).join('\n') + '\n</urlset>\n');
+  pages.filter(p => p.path !== '/search/').map(p => `  <url><loc>${SITE_URL}${p.path}</loc></url>`).join('\n') + '\n</urlset>\n');
+// llms.txt: a plain factual summary for AI search tools, built from the same
+// data as the site so it cannot drift. No location, no invented prices.
+write('llms.txt', [
+  '# Boxenza Packaging',
+  '',
+  '> Custom printed packaging delivered worldwide with production, door to door shipping, import duty and tax in one landed price. Orders start from 250 pieces. Free 3D mockup and free quote within one business day.',
+  '',
+  'Boxenza makes 183 custom packaging styles across 16 categories, each made to the customer size, stock and print. Every order starts with a free 3D mockup and a digital proof. Production starts only after proof approval, and photos of the finished order are sent before shipping.',
+  '',
+  '## Key pages',
+  '',
+  `- [Request a quote](${SITE_URL}/quote/): send style, size, quantity and delivery country for a landed price.`,
+  `- [All products](${SITE_URL}/products/): every category and style.`,
+  `- [Minimum order quantities](${SITE_URL}/minimum-order-quantities/): typical minimum for each product.`,
+  `- [Production times](${SITE_URL}/production-times/): typical lead time by product, counted from proof approval.`,
+  `- [Free dielines](${SITE_URL}/free-dielines/): downloadable packaging dieline templates.`,
+  `- [Packaging guides](${SITE_URL}/blog/): dielines, printing methods and measuring guides.`,
+  `- [Contact](${SITE_URL}/contact/): email and response times.`,
+  '',
+  '## Categories',
+  '',
+  ...D.CATS.map(c => `- [${c.n}](${SITE_URL}${catUrl(c)}): ${c.d}`),
+  '',
+  '## Industries',
+  '',
+  ...D.IND.map(x => `- [${x[1]} packaging](${SITE_URL}${indUrl(x)})`),
+  ''
+].join('\n'));
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 
 console.log(`Built ${pages.length} pages and ${IMAGES.size} images into ${path.basename(OUT)}/`);
