@@ -110,7 +110,7 @@ write('llms.txt', [
   `- [Minimum order quantities](${SITE_URL}/minimum-order-quantities/): typical minimum for each product.`,
   `- [Production times](${SITE_URL}/production-times/): typical lead time by product, counted from proof approval.`,
   `- [Free dielines](${SITE_URL}/free-dielines/): downloadable packaging dieline templates.`,
-  `- [Packaging guides](${SITE_URL}/blog/): dielines, printing methods and measuring guides.`,
+  `- [Packaging guides](${SITE_URL}/blog/): dielines, printing methods, measuring and minimum order guides.`,
   `- [Contact](${SITE_URL}/contact/): email and response times.`,
   '',
   '## Categories',

@@ -828,7 +828,7 @@ P.article = b => {
   const cr = crumbs([['Blog', '/blog/'], [b[1]]]);
   const firstPara = b[3].find(x => typeof x === 'string') || '';
   const articleDesc = b[4] || (b[2] + ' ' + cutAtWord(firstPara, 110));
-  const blocks = b[3].map(x => typeof x === 'string' ? `<p>${esc(x)}</p>` : x.h ? `<h2>${esc(x.h)}</h2>` : `<figure>${photo(x.img, 1080, 1080, x.cap || b[1])}${x.cap ? `<figcaption>${esc(x.cap)}</figcaption>` : ''}</figure>`).join('');
+  const blocks = b[3].map(x => typeof x === 'string' ? `<p>${esc(x)}</p>` : x.h ? `<h2>${esc(x.h)}</h2>` : x.links ? `<ul>${x.links.map(l => `<li><a href="${l[1]}">${esc(l[0])}</a></li>`).join('')}</ul>` : `<figure>${photo(x.img, 1080, 1080, x.cap || b[1])}${x.cap ? `<figcaption>${esc(x.cap)}</figcaption>` : ''}</figure>`).join('');
   return { path: '/blog/' + b[0] + '/', ogType: 'article', title: b[1], desc: articleDesc, jsonld: [cr.ld, { '@context': 'https://schema.org', '@type': 'Article', headline: b[1], description: articleDesc, image: SITE_URL + '/photos/og-image.jpg', mainEntityOfPage: SITE_URL + '/blog/' + b[0] + '/', publisher: { '@type': 'Organization', name: BRAND, logo: { '@type': 'ImageObject', url: SITE_URL + '/photos/logo.png' } } }],
     body: `<div class="wrap">${cr.html}<article class="article"><h1>${esc(b[1])}</h1>${blocks}<h2>More packaging guides</h2><ul>${D.BLOG.filter(x => x[0] !== b[0]).map(x => `<li><a href="/blog/${x[0]}/">${esc(x[1])}</a></li>`).join('')}</ul></article><div class="pad">${band('Have a packaging question? Ask us.', 'Request a quote')}</div></div>` };
 };

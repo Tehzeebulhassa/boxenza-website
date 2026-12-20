@@ -351,6 +351,40 @@
       ],
       "How to measure your product for a custom box: length, width and height, the allowance to add, and what to check on the proof.",
       "/photos/CB01-1.jpg"
+    ]    ,
+    [
+      "minimum-order-quantities-custom-packaging",
+      "Minimum order quantities for custom packaging, explained",
+      "Typical minimums by product, and what to ask before you order.",
+      [
+        "The minimum order quantity, often shortened to MOQ, is the smallest run a supplier will print for one design and one size. It is not one number for every product. A folding carton, a pizza box, a pouch and a roll of printed tape are made on different machines, so each one has its own typical minimum. This guide explains the usual figures, why they differ, and what to clarify before you ask for a quote.",
+        { img: "/photos/CB02-1.jpg", cap: "A custom mailer box. The minimum depends on the product, the size and the print method, not on one fixed number." },
+        { h: "Typical minimums by product" },
+        "As a starting point, typical minimums at Boxenza are 500 rolls per design for custom printed packing tape, 500 boxes for pizza boxes, 2,500 boxes for food grade packaging, 1,000 bags for wide gusset bags and 5,000 pouches for stand up and kraft pouches. Folding cartons typically start at 1,000 boxes, corrugated shipping and mailer boxes at 500, rigid gift boxes at 500 and paper bags at 1,000. These are typical figures for one design and one size, and the full table is on our minimum order quantities page.",
+        "Treat these numbers as a guide, not a wall. If you need a smaller quantity, say so in your quote request. Many categories can start from 250 pieces when a small brand asks, especially where digital printing removes the cost of plates. The right answer depends on your exact size, material and finish, which is why a quote for your real specification is worth more than any general table.",
+        { h: "What is the minimum order for custom printed tape?" },
+        "Custom printed packing tape typically starts at 500 rolls per design. Tape is printed and slit in long runs, and the design repeats along the roll, so a short run still carries the full setup of the print cylinder and the slitting. If you are testing a design, ask about a smaller first run in your quote request and tell us the roll width and length you need, because both change the price and the minimum that makes sense.",
+        { h: "Why do food packaging and pouches start higher?" },
+        "Food grade boxes typically start at 2,500 pieces because food safe board and coating are bought and handled as a separate material stream, and the run has to justify setting that stream up. Pouches typically start at 5,000 because the film is printed, laminated and converted into finished pouches in one continuous process, and the tooling for seals, zips and tear notches is set for your exact size. Wide gusset bags typically start at 1,000, and pizza boxes at 500, because both are simpler structures made from board that is already on the floor.",
+        "Seasonal products need extra care. A soup brand ordering printed cartons for a winter range, for example, should clarify the minimum, the lead time and the reorder terms before the season starts, not during it. Ask whether a second run of the same design carries the same minimum, how long the price holds, and what happens if the range sells faster than expected and you need a top up run at short notice.",
+        { h: "What decides the price per unit?" },
+        "Quantity is only one part of the price. The size of the box decides how much board it uses. The material decides the board grade and whether a food safe coating is needed. Printing decides whether plates are made or the file goes straight to a digital press. Finishing, such as foil, embossing or soft touch lamination, adds steps after printing. The delivery country decides the shipping, duty and tax that are included in a landed price. That is why two quotes for the same quantity can be far apart, and why we ask for size, material, printing, finishing, quantity and delivery country before we quote.",
+        "Larger quantities usually bring the unit price down, because setup costs are spread across more pieces. The saving flattens out as the run grows, so doubling the quantity rarely halves the unit price. For a first order, a sensible approach is to order enough to test the design in the real market, then move to a larger run once the artwork and size are proven. Storage is part of that decision too, because flat packed boxes still take up room.",
+        { h: "How long does production and shipping take?" },
+        "Production and shipping together usually take 10 to 14 business days for many custom packaging orders, counted from the day you approve the digital proof. Larger orders, complex structures and special finishes take longer, and busy seasons stretch lead times, so order early for launches and holidays. Your quote states the estimate for your order, and production only starts after you approve the free 3D mockup and digital proof, so quick approval is the easiest way to save time.",
+        { h: "What should you clarify before you order?" },
+        "Before you commit, clarify five things. First, the exact size, measured from the product itself in length, width and height. Second, the quantity for one design and one size, and whether versions such as flavours split that quantity. Third, the material and finish, including any food contact needs. Fourth, the lead time and what date the packaging must arrive by. Fifth, the terms, including how long the quote is valid, the payment split and what happens if boxes arrive damaged. At Boxenza, quotes are valid for 30 days, payment is 50 percent in advance and 50 percent after production and before shipping, and every order starts with a free 3D mockup.",
+        { h: "Frequently asked questions" },
+        { h: "Can I order fewer than the typical minimum?" },
+        "Often, yes. Tell us the quantity you actually need in your quote request. Many categories can start from 250 pieces, and digital printing can allow lower minimums on some products. The answer depends on the product, size and finish, so we confirm it in your quote rather than promising one figure for everything.",
+        { h: "Does the minimum apply per design or per order?" },
+        "Per design and per size. If you order three flavours of one carton in the same size, each flavour is its own design on press, even though the structure is identical. Tell us how the quantity splits across designs so the quote reflects the real setup work.",
+        { h: "What do you need from me for a quote in 24 hours?" },
+        "Send the box type, the size, the quantity, your printing details and the delivery country, with your logo or artwork if you have it. We reply with a landed price and a free 3D mockup, usually within one business day, so you can see the finished pack before anything is printed.",
+        { links: [["Minimum order quantities table", "/minimum-order-quantities/"], ["Custom printed packing tape", "/packing-tape/"], ["Folding cartons for food and retail", "/folding-cartons/"], ["Stand up and kraft pouches", "/pouches/"], ["Production times", "/production-times/"], ["Request a quote", "/quote/"]] }
+      ],
+      "Typical minimum order quantities for custom packaging by product, including tape, pizza boxes, food packaging and pouches, plus lead times and what to clarify before ordering.",
+      "/photos/CB02-1.jpg"
     ]
   ];
   var LEGAL = {
