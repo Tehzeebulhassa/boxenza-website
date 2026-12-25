@@ -92,8 +92,21 @@ if (fs.existsSync(favIco)) write('favicon.ico', fs.readFileSync(favIco));
 
 // No lastmod: every page would carry the build date, which is not a real
 // modification date, and search engines ignore or distrust inaccurate lastmod.
-write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  pages.filter(p => p.path !== '/search/').map(p => `  <url><loc>${SITE_URL}${p.path}</loc></url>`).join('\n') + '\n</urlset>\n');
+// Image entries (2026-12-25): the photos actually shown on each page, taken
+// from the page body and its preload, checked against the photos folder so a
+// missing file can never enter the sitemap. Capped at 10 per page, the page
+// hero and its own style photos come first, related tiles after. This helps
+// Google Images discover the product photos without waiting for a full crawl
+// of every page. Only image:loc is used, the other image tags are deprecated.
+const pageImages = p => [...new Set(((p.preload || '') + ' ' + (p.body || ''))
+  .match(/\/photos\/[A-Za-z0-9._\/-]+\.(?:jpg|png)/g) || [])]
+  .filter(img => fs.existsSync(path.join(__dirname, img)))
+  .slice(0, 10);
+write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
+  pages.filter(p => p.path !== '/search/').map(p =>
+    `  <url><loc>${SITE_URL}${p.path}</loc>` +
+    pageImages(p).map(img => `<image:image><image:loc>${SITE_URL}${img}</image:loc></image:image>`).join('') +
+    '</url>').join('\n') + '\n</urlset>\n');
 // llms.txt: a plain factual summary for AI search tools, built from the same
 // data as the site so it cannot drift. No location, no invented prices.
 write('llms.txt', [
