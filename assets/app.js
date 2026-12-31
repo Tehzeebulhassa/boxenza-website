@@ -524,7 +524,7 @@
       var has = basket.length > 0;
       var text = [
         'Quote request', 'Name: ' + val('name'), 'Email: ' + val('email'), 'Phone / WhatsApp: ' + (val('phone') || '-'),
-        'Product: ' + (val('product') || '-'), 'Quantity: ' + (val('qty') || '-'),
+        'Quantity: ' + (val('qty') || '-'),
         'Box size: ' + (val('box-size') || '-'), 'Delivery country: ' + (val('delivery-country') || '-'),
         'Message: ' + (val('message') || '-'), 'Currency: ' + cur,
         'Styles:' + (has ? '\n' + basket.map(line).join('\n') : ' -')
@@ -540,7 +540,7 @@
       };
       var btn = $('q-submit'), note = $('form-note');
       var payload = {
-        name: val('name'), email: val('email'), phone: val('phone'), product: val('product'), qty: val('qty'),
+        name: val('name'), email: val('email'), phone: val('phone'), product: '', qty: val('qty'),
         size: val('box-size'), country: val('delivery-country'), details: val('message'),
         currency: cur, items: basket, summary: text, website: val('website')
       };
