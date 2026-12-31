@@ -431,7 +431,7 @@ P.home = () => {
         ${ip('<a class="btn btn-light" href="/instant-price/">Get an instant price</a>', '<a class="btn btn-light" href="/quote/">Get a free quote</a>')}
         <a class="btn ghost" href="/#products">Browse packaging styles</a>
       </div>
-      <ul class="hero-facts">${ip('<li><b>7</b> currencies</li>', '<li><b>1 business day</b> quote</li>')}<li><b>Free</b> 3D mockup</li></ul>
+      <ul class="hero-facts"><li><b>From 250</b> pieces</li><li><b>Free</b> 3D mockup</li><li><b>Free shipping</b> included in quote</li><li><b>Quote</b> in 24 hours</li></ul>
     </div>
   </div>
 </section>
@@ -678,6 +678,7 @@ P.quote = () => {
     <div class="contact"><b>Contact</b><span>Email: <a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a></span>${CONTACT.whatsapp ? `<span>WhatsApp: <a href="${CONTACT.whatsappLink}">${esc(CONTACT.whatsapp)}</a></span>` : ''}</div>
   </div>
   <div style="display:grid;gap:1rem;min-width:0">
+    <ul class="quote-facts"><li>From 250 pieces</li><li>Free 3D mockup</li><li>Free shipping included in quote</li><li>Quote in 24 hours</li></ul>
     <div id="basket" class="basket" hidden></div>
     <form id="quote-form">
       <div class="row">
@@ -690,6 +691,11 @@ P.quote = () => {
       </div>
       <div class="field manual"><label for="qty">Quantity</label><select id="qty" name="qty"><option value="">Approx. quantity…</option><option>250 – 500</option><option>500 – 1,000</option><option>1,000 – 5,000</option><option>5,000 – 10,000</option><option>Not sure yet</option></select></div>
       <p class="note" id="from-basket" hidden style="margin:0">Product and quantity come from the styles in your quote above. Remove them to enter these by hand.</p>
+      <div class="row">
+        <div class="field"><label for="box-size">Box size (optional)</label><input id="box-size" name="box-size" type="text" placeholder="For example 10 x 8 x 4 in" autocomplete="off"></div>
+        <div class="field"><label for="delivery-country">Delivery country (optional)</label><input id="delivery-country" name="delivery-country" type="text" placeholder="For example United States" autocomplete="country-name"></div>
+      </div>
+      <div class="field"><label for="message">Short message (optional)</label><textarea id="message" name="message" rows="3" placeholder="Tell us about your product or packaging"></textarea></div>
       <div class="field"><label for="file">Artwork or logo (optional, up to 3 MB)</label><input id="file" name="file" type="file" accept=".pdf,.ai,.eps,.png,.jpg,.jpeg,.svg"></div>
       <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
       <button class="btn" type="submit" id="q-submit">Get my quote</button>

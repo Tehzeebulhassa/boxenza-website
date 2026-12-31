@@ -172,6 +172,8 @@ dialog::backdrop { background: rgba(8, 12, 30, 0.6); }
 @media (max-width: 900px) { .quote-grid { grid-template-columns: minmax(0, 1fr); } }
 .quote-side { display: grid; gap: 1.25rem; }
 .checks { margin: 0; padding-left: 1.1rem; color: var(--ink-2); display: grid; gap: 0.35rem; }
+.quote-facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.quote-facts li { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 0.4rem 0.8rem; font-size: 0.85rem; font-weight: 600; color: var(--ink); }
 .contact { display: grid; gap: 0.3rem; font: 400 0.9rem/1.5 var(--f-mono); padding: 1rem; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
 .contact b { font-weight: 500; color: var(--accent-ink); letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.7rem; }
 form { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: clamp(1rem, 3vw, 1.75rem); display: grid; gap: 1rem; }
