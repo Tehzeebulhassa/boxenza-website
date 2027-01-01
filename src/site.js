@@ -338,8 +338,9 @@ ${footer()}
 }
 
 /* ---------- shared blocks ---------- */
-function crumbs(trail) {
-  // trail: [[label, href?], ...]
+function crumbs(trail, currentPath) {
+  // trail: [[label, href?], ...], currentPath is this page own path so the
+  // last breadcrumb item points at this page, never at the homepage
   const items = [['Home', '/']].concat(trail);
   const html = items.map((t, i) => {
     const last = i === items.length - 1;
@@ -347,7 +348,7 @@ function crumbs(trail) {
   }).join('');
   const ld = {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
-    itemListElement: items.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + (t[1] || '') }))
+    itemListElement: items.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t[0], item: SITE_URL + (t[1] || currentPath || '/') }))
   };
   return { html: `<nav class="crumbs" aria-label="Breadcrumb">${html}</nav>`, ld };
 }
@@ -511,7 +512,7 @@ ${ip(`<script>window.BX_HERO=${JSON.stringify(HERO_EXAMPLES)};</script>`, '')}
 };
 
 P.products = () => {
-  const cr = crumbs([['Products']]);
+  const cr = crumbs([['Products']], '/products/');
   const itemListLd = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Custom packaging products', itemListElement: D.CATS.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.n, url: SITE_URL + catUrl(c) })) };
   return { path: '/products/', title: 'Custom Packaging Products', desc: 'Browse every custom packaging product: folding cartons, mailer boxes, rigid boxes, paper bags, pouches, labels and more. Delivered worldwide.',
     jsonld: [cr.ld, itemListLd],
@@ -519,7 +520,7 @@ P.products = () => {
 };
 
 P.category = c => {
-  const cr = crumbs([['Products', '/products/'], [c.n]]);
+  const cr = crumbs([['Products', '/products/'], [c.n]], catUrl(c));
   const tabs = c.tabs.concat([['all', `All styles (${c.st.length})`]]).map((t, i) => `<button type="button" class="tab" role="tab" data-tab="${t[0]}" aria-selected="${i === 0}">${esc(t[1])}</button>`).join('');
   const grid = c.st.map((s, i) => styleCard(c, s, i, !s[3].includes(c.tabs[0][0]))).join('');
   const more = D.CATS.filter(x => x.s !== c.s).map(x => `<a href="${catUrl(x)}"><span class="tile">${coverPhoto(x.s, x.n)}</span><span>${esc(x.n)}</span></a>`).join('');
@@ -564,7 +565,7 @@ P.category = c => {
 
 P.style = (c, i) => {
   const s = c.st[i], p0 = palFor(c, i);
-  const cr = crumbs([['Products', '/products/'], [c.n, catUrl(c)], [s[1]]]);
+  const cr = crumbs([['Products', '/products/'], [c.n, catUrl(c)], [s[1]]], styleUrl(c, s));
   // Style heroes (installed 2026-11-29): /photos/<CODE>-hero.jpg, shown first
   const HEROES = new Set(['FC01', 'FC08', 'FC09', 'FC11', 'CB01', 'CB02', 'CB03', 'CB16', 'RB01', 'RB02', 'RB04', 'RB05', 'PB02', 'PB04', 'PO01', 'PO02', 'CP01', 'LS01', 'FC12']);
   const hasHero = HEROES.has(s[0]);
@@ -637,7 +638,7 @@ P.style = (c, i) => {
 };
 
 P.instantPrice = () => {
-  const cr = crumbs([['Instant price']]);
+  const cr = crumbs([['Instant price']], '/instant-price/');
   const catalog = D.CATS.map(c => { const F = formFor(c.s); return { s: c.s, n: c.n, dims: F.dims, req: F.req, opts: F.opts, st: c.st.map(x => [x[0], x[1], x.slug]) }; });
   const body = `<div class="wrap">${cr.html}
 ${pageHead('Instant landed price', 'Choose a product, enter your size, quantity and delivery country. See the full price to your door, with shipping, duties and taxes included.', '')}
@@ -668,7 +669,7 @@ ${pageHead('Instant landed price', 'Choose a product, enter your size, quantity 
 };
 
 P.quote = () => {
-  const cr = crumbs([['Request a quote']]);
+  const cr = crumbs([['Request a quote']], '/quote/');
   const body = `<div class="wrap">${cr.html}
 <div class="quote-grid">
   <div class="quote-side">
@@ -709,7 +710,7 @@ P.quote = () => {
 };
 
 P.industries = () => {
-  const cr = crumbs([['Industries']]);
+  const cr = crumbs([['Industries']], '/industries/');
   const itemListLd = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Packaging by industry', itemListElement: D.IND.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x[1], url: SITE_URL + indUrl(x) })) };
   return { path: '/industries/', title: 'Packaging by Industry', desc: 'Custom packaging for cosmetics, food, coffee, candles, apparel, jewelry, electronics, supplements and e-commerce brands worldwide.', jsonld: [cr.ld, itemListLd],
     body: `<div class="wrap">${cr.html}${pageHead('Packaging by industry', 'Every industry has its own rules for protection, labelling and shelf appeal. Pick yours to see the packaging that suits it.')}
@@ -719,7 +720,7 @@ P.industries = () => {
 // Industry tab labels: short single names (PakFactory style) so the tab row stays on one line
 const IND_TAB = { 'folding-cartons': 'Cartons', 'corrugated-boxes': 'Corrugated', 'rigid-boxes': 'Rigid', 'box-inserts': 'Inserts', 'paper-bags': 'Bags', 'reusable-bags': 'Reusable', 'mailer-bags': 'Mailers', 'pouches': 'Pouches', 'corporate-packaging': 'Corporate', 'display-boxes': 'Displays', 'labels-stickers': 'Labels', 'tissue-paper': 'Tissue', 'packing-tape': 'Tape', 'card-inserts': 'Cards', 'eco-packaging': 'Eco', 'cup-sleeves': 'Sleeves' };
 P.industry = x => {
-  const cr = crumbs([['Industries', '/industries/'], [x[1]]]);
+  const cr = crumbs([['Industries', '/industries/'], [x[1]]], indUrl(x));
   const indName = x[1].toLowerCase();
   const cats = x[5].map(sl => D.BY[sl]);
   const heroCat = cats[0];
@@ -767,14 +768,14 @@ P.industry = x => {
   return { path: indUrl(x), title: x[8] || `Custom Packaging for ${x[1]}`, desc: `Custom packaging for ${indName} brands. ${x[6]} Made to your size, printed with your design, delivered worldwide.`, jsonld: ld, body, preload: '<link rel="preload" as="image" href="/photos/category-hero-' + heroCat.s + '.jpg" fetchpriority="high">' };
 };
 P.service = x => {
-  const cr = crumbs([['Services', '/#services'], [x[1]]]);
+  const cr = crumbs([['Services', '/#services'], [x[1]]], svcUrl(x));
   return { path: svcUrl(x), title: x[1].length < 18 ? x[1] + ' — Custom Packaging Services' : x[1], desc: x[5] + ' Free 3D mockup and digital proof included.', jsonld: [cr.ld],
     body: `<div class="wrap">${cr.html}${pageHead(x[1], x[5])}<div class="svc-hero">${photo('/photos/menu/menu-service-' + x[0] + '.jpg', 1200, x[0] === 'structural-design' ? 680 : 800, x[1])}</div><h2 class="sub">What you get</h2>${infoCards(x[6])}
 <h2 class="sub">Other services</h2><div class="svcs">${D.SVC.filter(y => y[0] !== x[0]).map(y => `<a class="scard" href="${svcUrl(y)}"><h3>${esc(y[1])}</h3><p>${esc(y[2])}</p><span class="more">Learn more →</span></a>`).join('')}</div>
 <div class="pad">${band('Start with a free quote.')}</div></div>` };
 };
 P.options = () => {
-  const cr = crumbs([['Option library']]);
+  const cr = crumbs([['Option library']], '/option-library/');
   const keys = ['mat', 'print', 'fin', 'coat'];
   const tabs = keys.map((k, i) => `<button type="button" class="tab" role="tab" data-otab="${k}" aria-selected="${i === 0}">${esc(D.OPTS[k][0])}</button>`).join('');
   const groups = keys.map((k, i) => `<div class="ogrid" data-ogroup="${k}"${i ? ' hidden' : ''}>${D.OPTS[k][1].map(o => `<div class="ocard">${o[3] ? `<span class="swatch" style="background:${o[3]}"></span>` : ''}<h3>${esc(o[0])}</h3><p>${esc(o[1])}</p>${o[2] ? '<span class="chip eco">Recyclable option</span>' : ''}</div>`).join('')}</div>`).join('');
@@ -783,7 +784,7 @@ P.options = () => {
 <div class="tabs" role="tablist" aria-label="Option groups">${tabs}</div>${groups}<div class="pad">${band('Want help choosing? We will recommend options.', 'Ask for advice')}</div></div>` };
 };
 P.dielines = () => {
-  const cr = crumbs([['Free dielines']]);
+  const cr = crumbs([['Free dielines']], '/free-dielines/');
   const jump = `<div style="max-width:24rem;margin-block:1rem"><label for="dl-jump" style="display:block;font-weight:700;margin-bottom:0.35rem">Jump to a category</label><select id="dl-jump" onchange="if(this.value){location.hash=this.value;}"><option value="" selected>Choose a category</option>${D.CATS.map(c => `<option value="#dl-${c.s}">${esc(c.n)} (${c.st.length})</option>`).join('')}</select></div>`;
   const sections = D.CATS.map(c => `<h2 class="sub" id="dl-${c.s}">${esc(c.n)} (${c.st.length})</h2><div class="svcs">${c.st.map(s => `<div class="scard"><a href="/photos/${s[0]}-d.jpg" download><span class="tile fit-contain">${photo('/photos/' + s[0] + '-d.jpg', 600, 450, s[1] + ' dieline')}</span></a><h3><a href="${styleUrl(c, s)}">${esc(s[1])}</a></h3><p><a href="/photos/${s[0]}-d.jpg" download>Download dieline (JPG)</a></p></div>`).join('')}</div>`).join('');
   return { path: '/free-dielines/', title: 'Free Dielines Download | Free Packaging Dieline Templates', desc: 'Download free dielines for all 183 Boxenza packaging styles: folding cartons, mailer boxes, rigid boxes, bags, pouches, labels and more. JPG format, free to use. Your exact dieline is made to your size after your quote.', jsonld: [cr.ld],
@@ -792,7 +793,7 @@ ${infoCards([['1. Download the dieline', 'Find your style below and download its
 ${jump}${sections}<div class="pad">${band('Need a dieline made to your size? Send your measurements.', 'Request a quote')}</div></div>` };
 };
 P.search = () => {
-  const cr = crumbs([['Search']]);
+  const cr = crumbs([['Search']], '/search/');
   return { path: '/search/', noindex: true, title: 'Search Boxenza', desc: 'Search all 183 Boxenza packaging styles, categories, industries and guides.', jsonld: [cr.ld],
     body: `<div class="wrap">${cr.html}${pageHead('Search', 'Type a style, a code like FC05, or a product such as mailer box in the search box above.')}
 <p id="search-status" class="note">Searching…</p>
@@ -801,14 +802,14 @@ P.search = () => {
 <div class="pad">${band('Cannot find what you need? Describe it and we will help.', 'Request a quote')}</div></div>` };
 };
 P.why = () => {
-  const cr = crumbs([['Why us']]);
+  const cr = crumbs([['Why us']], '/why-us/');
   return { path: '/why-us/', title: 'Why Brands Choose Us', desc: 'Landed prices up front, a free 3D mockup, production photos before shipping and a reprint guarantee. Custom packaging delivered worldwide.', jsonld: [cr.ld],
     body: `<div class="wrap">${cr.html}${pageHead('Why brands choose ' + BRAND, 'Custom packaging should be simple to price, simple to order and reliable to receive. This is how we work.')}
 ${infoCards([['Landed price, up front', 'Production, shipping, import duty and tax in one number, in your currency. No surprise bills on delivery.'], ip(['Instant estimate', 'Enter size, quantity and country and see a price in seconds.'], ['Quote in one business day', 'Send size, quantity and country and get the full price within one business day.']), ['Free 3D mockup', 'See your design on the real structure before anything is printed.'], ['Production photos', 'We send photos of your finished order before it ships.'], ['Reprint guarantee', 'If the order does not match the approved proof, we reprint it.'], ['Clear minimums', 'See the minimum order for every product on our MOQ page before you ask for a quote.'], ['Sustainable options', 'Recycled and responsibly sourced stock, soy and water-based inks, right-sized structures.'], ['Worldwide delivery', 'Door-to-door delivery with duties paid to the US, UK, EU, Gulf, Australia, Canada and more.']])}
 <div class="pad">${ip(band('Ready to see your landed price?', 'Get an instant price', '/instant-price/'), band('Ready to start? Get your free quote in one business day.', 'Request a quote', '/quote/'))}</div></div>` };
 };
 P.moq = () => {
-  const cr = crumbs([['Minimum order quantities']]);
+  const cr = crumbs([['Minimum order quantities']], '/minimum-order-quantities/');
   const rows = D.MOQROWS.map(r => `<tr><th scope="row">${r[1] ? `<a href="/${r[1]}/">${esc(r[0])}</a>` : esc(r[0])}</th><td>${esc(r[2] + ' ' + r[3])}</td><td>${esc(r[4])}</td></tr>`).join('');
   return { path: '/minimum-order-quantities/', title: 'Minimum Order Quantities (MOQ)', desc: 'Minimum order quantities for custom boxes, bags, pouches, labels and more, what affects them, and how to order from 250 pieces.', jsonld: [cr.ld],
     body: `<div class="wrap">${cr.html}${pageHead('Minimum order quantities (MOQ)', 'The smallest order we can make for each product. These are starting points; your quote confirms the exact minimum for your size, material, print and finish.')}
@@ -817,7 +818,7 @@ P.moq = () => {
 <div class="pad">${band('Not sure how many to order? Ask us.', 'Request a quote')}</div></div>` };
 };
 P.ptimes = () => {
-  const cr = crumbs([['Production times']]);
+  const cr = crumbs([['Production times']], '/production-times/');
   const rows = D.PTROWS.map(r => `<tr><th scope="row"><a href="/${r[1]}/">${esc(r[0])}</a></th><td>${esc(r[2] + ' business days')}</td></tr>`).join('');
   return { path: '/production-times/', title: 'Production Times for Custom Packaging', desc: 'How long custom packaging takes to make, counted from proof approval, what changes the lead time, and how to plan your order.', jsonld: [cr.ld],
     body: `<div class="wrap">${cr.html}${pageHead('Production times', 'A guide to how long each product takes to make, counted from proof approval. Shipping time is extra. Your quote gives the estimate for your order.')}
@@ -827,12 +828,12 @@ P.ptimes = () => {
 <div class="pad">${band('Need it by a certain date? Tell us.', 'Request a quote')}</div></div>` };
 };
 P.blog = () => {
-  const cr = crumbs([['Blog']]);
+  const cr = crumbs([['Blog']], '/blog/');
   return { path: '/blog/', title: 'Custom Packaging Guides', desc: 'Short, practical guides for choosing and ordering custom packaging: dielines, printing methods, measuring, materials and finishes.', jsonld: [cr.ld],
     body: `<div class="wrap">${cr.html}${pageHead('Packaging guides', 'Short, practical guides for choosing and ordering custom packaging.')}<div class="svcs">${D.BLOG.map(b => { const thumb = b[5] || ((b[3].find(x => x && x.img) || {}).img); return `<a class="scard" href="/blog/${b[0]}/">${thumb ? `<span class="tile${b[6] === 'contain' ? ' fit-contain' : ''}">${photo(thumb, 1200, 900, b[1])}</span>` : ''}<h3>${esc(b[1])}</h3><p>${esc(b[2])}</p><span class="more">Read more →</span></a>`; }).join('')}</div><div class="pad">${ip(band('Ready to see your landed price?', 'Get an instant price', '/instant-price/'), band('Ready to start? Get your free quote in one business day.', 'Request a quote', '/quote/'))}</div></div>` };
 };
 P.article = b => {
-  const cr = crumbs([['Blog', '/blog/'], [b[1]]]);
+  const cr = crumbs([['Blog', '/blog/'], [b[1]]], '/blog/' + b[0] + '/');
   const firstPara = b[3].find(x => typeof x === 'string') || '';
   const articleDesc = b[4] || (b[2] + ' ' + cutAtWord(firstPara, 110));
   const blocks = b[3].map(x => typeof x === 'string' ? `<p>${esc(x)}</p>` : x.h ? `<h2>${esc(x.h)}</h2>` : x.links ? `<ul>${x.links.map(l => `<li><a href="${l[1]}">${esc(l[0])}</a></li>`).join('')}</ul>` : `<figure>${photo(x.img, 1080, 1080, x.cap || b[1])}${x.cap ? `<figcaption>${esc(x.cap)}</figcaption>` : ''}</figure>`).join('');
@@ -840,7 +841,7 @@ P.article = b => {
     body: `<div class="wrap">${cr.html}<article class="article"><h1>${esc(b[1])}</h1>${blocks}<h2>More packaging guides</h2><ul>${D.BLOG.filter(x => x[0] !== b[0]).map(x => `<li><a href="/blog/${x[0]}/">${esc(x[1])}</a></li>`).join('')}</ul></article><div class="pad">${band('Have a packaging question? Ask us.', 'Request a quote')}</div></div>` };
 };
 P.legal = (k, L) => {
-  const cr = crumbs([[L[0]]]);
+  const cr = crumbs([[L[0]]], '/' + k + '/');
   const legalTitle = {
     privacy: 'Privacy Policy — How We Handle Your Data',
     terms: 'Terms & Conditions — Ordering from Boxenza',
@@ -855,7 +856,7 @@ P.legal = (k, L) => {
     body: `<div class="wrap">${cr.html}<article class="article"><h1>${esc(L[0])}</h1>${L.slice(1).map(x => `<h2>${esc(x[0])}</h2><p>${linkEmails(esc(x[1]))}</p>`).join('')}</article><div class="pad"></div></div>` };
 };
 P.about = () => {
-  const cr = crumbs([['About us']]);
+  const cr = crumbs([['About us']], '/about/');
   return { path: '/about/', title: 'About Boxenza', fullTitle: 'About Boxenza | Custom Packaging, Priced to Your Door', desc: `About ${BRAND}: custom packaging with landed prices up front, a free 3D mockup, digital proof and delivery worldwide, from 250 pieces.`, jsonld: [cr.ld],
     body: `<div class="wrap">${cr.html}${pageHead('About ' + BRAND, 'We started ' + BRAND + ' because ordering custom packaging from abroad meant guesswork: unclear prices, surprise customs bills and no idea what would arrive. We fixed that.')}
 <article class="article"><p>Every quote states the full landed price up front: production, door-to-door shipping, import duty and tax. The price you approve is the price you pay — no surprise bills on delivery.</p>
@@ -866,7 +867,7 @@ ${infoCards([['What we do', 'Custom boxes, bags, mailers, pouches, labels and mo
 <div class="pad">${band('Let us price your packaging.')}</div></div>` };
 };
 P.contact = () => {
-  const cr = crumbs([['Contact us']]);
+  const cr = crumbs([['Contact us']], '/contact/');
   return { path: '/contact/', title: 'Contact Boxenza — Free Quote in One Business Day', desc: `Contact ${BRAND} about custom packaging styles, materials or orders. We reply within one business day with your landed price.`, jsonld: [cr.ld],
     body: `<div class="wrap">${cr.html}${pageHead('Contact us', 'Email us or request a quote.')}
 <div class="why"><div><h3>Email</h3><p class="mono"><a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a></p></div>${CONTACT.whatsapp ? `<div><h3>WhatsApp</h3><p class="mono"><a href="${CONTACT.whatsappLink}">${esc(CONTACT.whatsapp)}</a></p></div>` : ''}<div><h3>Hours</h3><p>Monday to Friday, replies within one business day</p></div><div><h3>Delivery</h3><p>Worldwide, door to door</p></div></div>
